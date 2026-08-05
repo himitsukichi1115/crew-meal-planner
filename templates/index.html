@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crew Meal Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">BOAT CLUB MEAL SUPPORT</p>
+      <h1>Crew Meal Planner</h1>
+      <p>人数と1人分の基準量から、食材の必要量と購入数を計算します。</p>
+    </header>
+
+    {% if errors %}
+      <section class="error-box" role="alert" aria-labelledby="error-title">
+        <h2 id="error-title">入力内容を確認してください</h2>
+        <ul>
+          {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <form method="post" novalidate>
+      <section class="card">
+        <h2>1. 人数</h2>
+        <div class="people-grid">
+          <label>普通盛りの人数
+            <input type="number" name="regular_people" min="0" max="10000" step="1" value="{{ values.regular_people }}" required>
+            <span class="unit">人</span>
+          </label>
+          <label>大盛りの人数
+            <input type="number" name="large_people" min="0" max="10000" step="1" value="{{ values.large_people }}" required>
+            <span class="unit">人</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. 1人分の基準量と購入単位</h2>
+        <p class="hint">すべてグラム（g）で入力してください。</p>
+        <div class="ingredient-list">
+          {% for key, name in [('rice', '米'), ('meat', '肉'), ('vegetables', '野菜')] %}
+            <fieldset>
+              <legend>{{ name }}</legend>
+              <label>普通盛り
+                <input type="number" name="{{ key }}_regular" min="0.1" max="1000000" step="any" value="{{ values[key ~ '_regular'] }}" required>
+                <span class="unit">g</span>
+              </label>
+              <label>大盛り
+                <input type="number" name="{{ key }}_large" min="0.1" max="1000000" step="any" value="{{ values[key ~ '_large'] }}" required>
+                <span class="unit">g</span>
+              </label>
+              <label>購入単位
+                <input type="number" name="{{ key }}_unit" min="0.1" max="1000000" step="any" value="{{ values[key ~ '_unit'] }}" required>
+                <span class="unit">g</span>
+              </label>
+            </fieldset>
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="primary">必要量を計算する</button>
+        <a href="{{ url_for('index') }}" class="secondary">初期値にリセット</a>
+      </div>
+    </form>
+
+    {% if results %}
+      <section class="card results" aria-live="polite">
+        <h2>計算結果</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>食材</th><th>必要な合計量</th><th>購入数</th><th>余る量</th></tr></thead>
+            <tbody>
+              {% for result in results %}
+                <tr>
+                  <th>{{ result.name }}</th>
+                  <td>{{ result.total }} g</td>
+                  <td>{{ result.count }} {{ result.purchase_label }}</td>
+                  <td>{{ result.leftover }} g</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">購入数は、必要量を満たすように切り上げています。</p>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
